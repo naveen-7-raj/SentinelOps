@@ -1,0 +1,1 @@
+"""SentinelOps SQLite database package."""
