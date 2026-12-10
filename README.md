@@ -53,3 +53,7 @@ Launch Backend: `.\scripts\run_backend.ps1` | Launch Dashboard: `.\scripts\run_d
 - **Simulated Remediation Only**: Approving/rejecting actions updates SQLite `approval_status` only; no OS commands are executed.
 - **Local Single-User Scope**: No built-in API authentication, TLS, or rate-limiting.
 - **Synthetic Telemetry**: Non-overlapping single-service fault windows.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
