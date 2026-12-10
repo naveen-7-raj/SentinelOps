@@ -1,6 +1,10 @@
 # SENTINELOPS
 
+[![SentinelOps CI](https://github.com/naveen-7-raj/SentinelOps/actions/workflows/ci.yml/badge.svg)](https://github.com/naveen-7-raj/SentinelOps/actions/workflows/ci.yml)
+
 **Autonomous AI Incident Investigation Platform**
+
+> **Documentation**: [Architecture](docs/SENTINELOPS_ARCHITECTURE.md) | [Demo Guide](docs/DEMO_GUIDE.md) | [Local Windows Setup](docs/LOCAL_WINDOWS_SETUP.md) | [Interview Prep](docs/TECHNICAL_INTERVIEW_PREPARATION.md) | [5-Min Presentation](docs/5_MINUTE_PROJECT_PRESENTATION.md)
 
 ---
 
