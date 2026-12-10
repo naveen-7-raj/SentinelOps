@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+import time
+
 import pandas as pd
 
 from src.agent.evidence_collector import collect_incident_evidence
 from src.agent.remediation_planner import plan_remediations
 from src.agent.root_cause_analyzer import analyze_root_causes
 from src.agent.schemas import Incident, InvestigationReport
+from src.utils.logger import get_logger
+
+logger = get_logger("sentinelops.agent")
 
 
 class InvestigationEngine:
@@ -24,15 +29,34 @@ class InvestigationEngine:
         telemetry_df: pd.DataFrame,
     ) -> InvestigationReport:
         """Run end-to-end evidence collection, root cause analysis, and remediation planning."""
+        start = time.perf_counter()
+        logger.info("investigation_started incident_id=%s", incident.incident_id)
+
         evidence, stats_by_metric, timeline = collect_incident_evidence(
             incident=incident,
             telemetry_df=telemetry_df,
             window_minutes=self.window_minutes,
         )
+        logger.info(
+            "evidence_collected incident_id=%s count=%d",
+            incident.incident_id,
+            len(evidence),
+        )
 
         hypotheses = analyze_root_causes(stats_by_metric)
+        logger.info(
+            "hypotheses_generated incident_id=%s count=%d",
+            incident.incident_id,
+            len(hypotheses),
+        )
 
         if not evidence or not hypotheses:
+            duration_ms = (time.perf_counter() - start) * 1000.0
+            logger.info(
+                "investigation_insufficient_evidence incident_id=%s duration_ms=%.2f",
+                incident.incident_id,
+                duration_ms,
+            )
             return InvestigationReport(
                 incident_id=incident.incident_id,
                 summary=(

@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+import time
+import uuid
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 
 from src.api.routes import health, incidents, investigations, remediation, telemetry
 from src.database.connection import init_db
-from src.utils.logger import get_logger
+from src.utils.logger import get_logger, request_id_ctx
+from src.utils.metrics import metrics_registry
 
 logger = get_logger("sentinelops.api")
 
@@ -39,6 +42,34 @@ app.include_router(telemetry.router)
 app.include_router(incidents.router)
 app.include_router(investigations.router)
 app.include_router(remediation.router)
+
+
+@app.middleware("http")
+async def observability_middleware(request: Request, call_next):
+    """Propagate X-Request-ID and record request latency/status metrics."""
+    req_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex[:12]
+    token = request_id_ctx.set(req_id)
+    start = time.perf_counter()
+    try:
+        response = await call_next(request)
+    finally:
+        duration = time.perf_counter() - start
+        request_id_ctx.reset(token)
+
+    route = request.scope.get("route")
+    route_path = getattr(route, "path", request.url.path)
+    metrics_registry.record_request(request.method, route_path, response.status_code, duration)
+    response.headers["X-Request-ID"] = req_id
+    return response
+
+
+@app.get("/metrics", tags=["Observability"], summary="Prometheus-compatible metrics")
+def prometheus_metrics() -> PlainTextResponse:
+    """Expose lightweight Prometheus text-format metrics."""
+    return PlainTextResponse(
+        content=metrics_registry.render_prometheus(),
+        media_type="text/plain; version=0.0.4",
+    )
 
 
 @app.exception_handler(Exception)
