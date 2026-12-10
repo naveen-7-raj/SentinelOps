@@ -50,7 +50,7 @@ def test_transform_features_rejects_empty_or_mismatched_input(tmp_path: Path) ->
     raw_dir = tmp_path / "raw"
     proc_dir = tmp_path / "processed"
     mod_dir = tmp_path / "models"
-    telemetry_df, _ = run_simulation(n_records=400, seed=42, output_dir=raw_dir)
+    telemetry_df, _ = run_simulation(n_records=800, seed=42, output_dir=raw_dir)
     proc_dir.mkdir(parents=True, exist_ok=True)
     proc_file = proc_dir / "telemetry_dataset.csv"
     telemetry_df.to_csv(proc_file, index=False)
