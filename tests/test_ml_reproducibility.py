@@ -17,7 +17,7 @@ from src.simulation.incident_simulator import run_simulation
 def test_training_reproducibility_with_fixed_seed(tmp_path: Path) -> None:
     raw_dir = tmp_path / "raw"
     proc_dir = tmp_path / "processed"
-    telemetry_df, _ = run_simulation(n_records=500, seed=42, output_dir=raw_dir)
+    telemetry_df, _ = run_simulation(n_records=800, seed=42, output_dir=raw_dir)
     proc_dir.mkdir(parents=True, exist_ok=True)
     proc_file = proc_dir / "telemetry_dataset.csv"
     telemetry_df.to_csv(proc_file, index=False)
