@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from typing import Optional
 
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from src.agent.schemas import Incident, InvestigationReport
@@ -28,8 +29,12 @@ def create_incident(db: Session, incident: Incident) -> IncidentRecord:
         status="open",
     )
     db.add(record)
-    db.commit()
-    db.refresh(record)
+    try:
+        db.commit()
+        db.refresh(record)
+    except SQLAlchemyError:
+        db.rollback()
+        raise
     return record
 
 
