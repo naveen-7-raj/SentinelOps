@@ -2,58 +2,54 @@
 
 [![SentinelOps CI](https://github.com/naveen-7-raj/SentinelOps/actions/workflows/ci.yml/badge.svg)](https://github.com/naveen-7-raj/SentinelOps/actions/workflows/ci.yml)
 
-**Autonomous AI Incident Investigation Platform**
+**Autonomous AI Incident Investigation Platform** — CPU-friendly infrastructure telemetry simulation, ML anomaly detection, deterministic evidence-based root-cause analysis, and human-approved simulated remediation.
 
-> **Documentation**: [Architecture](docs/SENTINELOPS_ARCHITECTURE.md) | [Demo Guide](docs/DEMO_GUIDE.md) | [Local Windows Setup](docs/LOCAL_WINDOWS_SETUP.md) | [Interview Prep](docs/TECHNICAL_INTERVIEW_PREPARATION.md) | [5-Min Presentation](docs/5_MINUTE_PROJECT_PRESENTATION.md)
+> **Documentation**: [Architecture](docs/SENTINELOPS_ARCHITECTURE.md) | [Engineering Decisions](docs/ENGINEERING_DECISIONS.md) | [ML Overview](docs/ML_ENGINEERING_OVERVIEW.md) | [API Docs](docs/API_DOCUMENTATION.md) | [Observability](docs/OBSERVABILITY_AND_MONITORING.md) | [Demo Guide](docs/DEMO_GUIDE.md) | [Local Windows Setup](docs/LOCAL_WINDOWS_SETUP.md) | [Interview Prep](docs/TECHNICAL_INTERVIEW_PREPARATION.md) | [5-Min Presentation](docs/5_MINUTE_PROJECT_PRESENTATION.md)
 
 ---
 
-## Problem Statement
+## Problem & Value
 
-Modern software infrastructure generates vast volumes of telemetry—CPU utilization, memory pressure, disk I/O, network latency, and error rates—across distributed services. When anomalies occur, Site Reliability Engineers (SREs) and DevOps teams must manually correlate metrics, inspect logs, and diagnose root causes under high time pressure. This manual triage is slow, error-prone, and leads to prolonged Mean Time to Resolution (MTTR) and alert fatigue.
+Distributed infrastructure generates noisy multi-metric telemetry. During incidents, engineers manually correlate CPU, memory, latency, error rates, and database connections under time pressure. **SentinelOps** automates evidence collection and hypothesis ranking while enforcing a **human-in-the-loop (HITL)** approval gate before any simulated remediation.
 
-## Project Objectives
+## Architecture
 
-SentinelOps is an intelligent, CPU-friendly incident investigation platform designed to:
+```mermaid
+flowchart LR
+    Sim["Simulation Engine<br/>(src/simulation/)"] --> Prep["Preprocessing & Features<br/>(src/preprocessing/)"]
+    Prep --> ML["ML Models<br/>(Isolation Forest, RF, XGBoost)"]
+    Prep --> Agent["Investigation Engine<br/>(src/agent/)"]
+    Agent --> DB["SQLite Persistence<br/>(src/database/)"]
+    API["FastAPI Backend<br/>(src/api/)"] --> Agent
+    API --> DB
+    API --> UI["Streamlit Dashboard<br/>(src/dashboard/)"]
+```
 
-1. **Simulate Realistic Infrastructure Telemetry**: Generate synthetic multi-service time-series metrics with injected fault scenarios (e.g., memory leaks, CPU spikes, network saturation, cascading failures).
-2. **Detect Anomalies Using Machine Learning**: Apply lightweight, interpretable ML models to identify abnormal system behavior in real time without requiring GPU acceleration.
-3. **Investigate Incidents Autonomously**: Use an AI investigation agent to correlate anomalous metrics, trace potential root causes, and synthesize structured incident reports.
-4. **Recommend Corrective Actions with Human Approval**: Propose actionable remediation steps while enforcing a human-in-the-loop (HITL) approval gate before any corrective action is executed.
+## Key Implemented Capabilities
 
-## Proposed Architecture
+- **Telemetry Simulation & Causal Preprocessing**: 5,500+ 1-minute rows with diurnal cycles, AR(1) noise, 5 fault scenarios, chronological 70/15/15 splitting, and 10 causal rolling/diff features (`src/simulation/`, `src/preprocessing/`).
+- **CPU-Friendly ML**: Unsupervised Isolation Forest, Random Forest (`class_weight="balanced"`), and XGBoost (`tree_method="hist"`), selected by validation Macro F1 (`src/models/`).
+- **Deterministic Investigation Agent**: 6 read-only tools, supporting/contradicting evidence, `insufficient_evidence` fallback, and mandatory `requires_human_approval=True` (`src/agent/`).
+- **FastAPI + SQLite**: REST API (`/api/health`, `/api/health/live`, `/api/health/ready`, `/metrics`, `/api/telemetry`, `/api/incidents`, `/api/investigations`, `/api/remediation`) with `X-Request-ID` correlation logging (`src/api/`, `src/database/`, `src/utils/`).
+- **Streamlit Dashboard**: Dark-themed AIOps UI (`src/dashboard/`).
 
-SentinelOps follows a modular, layered architecture:
+## Quick Start (Windows PowerShell, Python 3.12)
 
-1. **Simulation Layer (`src/simulation/`)**: Produces realistic baseline infrastructure telemetry and injects controlled incident scenarios.
-2. **Data Engineering & Preprocessing Layer (`src/preprocessing/`)**: Cleans, normalizes, and engineers rolling statistical features from raw telemetry data.
-3. **Anomaly Detection Layer *(Planned - Phase 2/3)***: Evaluates engineered features using CPU-efficient ML models (e.g., Isolation Forest, statistical baselines).
-4. **AI Investigation & Remediation Layer *(Planned - Phase 4)***: Correlates detected anomalies, performs root-cause reasoning, and generates human-approved remediation recommendations.
-5. **Visualization & Reporting Layer (`src/visualization/`, `reports/`)**: Generates diagnostic plots, incident timelines, and summary reports.
+> **Note**: CI is verified on **Python 3.12** (`ubuntu-latest`). Local Windows execution requires installing **Python 3.12** (https://www.python.org/downloads/release/python-3128/).
 
-## Technology Stack
+```powershell
+.\scripts\setup_windows.ps1
+.\.venv312\Scripts\Activate.ps1
+python -m src.simulation.incident_simulator
+python -m src.preprocessing.data_processor
+python -m src.preprocessing.feature_engineering
+python -m src.models.train_models
+pytest -v
+```
+Launch Backend: `.\scripts\run_backend.ps1` | Launch Dashboard: `.\scripts\run_dashboard.ps1`
 
-- **Language**: Python 3.10+
-- **Data Engineering**: `numpy`, `pandas`, `scikit-learn`
-- **Visualization**: `matplotlib`, `seaborn`
-- **Configuration & Environment**: `pyyaml`, `python-dotenv`
-- **Testing & Quality**: `pytest`
+## Honest Limitations
 
-All dependencies are free, open-source, and optimized for CPU-only execution.
-
-## Five-Day Development Roadmap
-
-| Day | Phase | Focus |
-| --- | --- | --- |
-| **Day 1** | **Architecture & Data Foundation** | Project structure, configuration, documentation, and Python packaging setup. |
-| **Day 2** | **Simulation & Preprocessing** | Synthetic infrastructure telemetry generator, fault injection, and feature engineering pipeline. |
-| **Day 3** | **Anomaly Detection (ML)** | CPU-friendly anomaly detection models, evaluation metrics, and model persistence. |
-| **Day 4** | **AI Investigation Agent** | Autonomous incident correlation, root-cause analysis, and human-in-the-loop remediation recommendations. |
-| **Day 5** | **Integration & Reporting** | End-to-end pipeline orchestration, diagnostic visualizations, and final documentation. |
-
-## Hardware & Budget Constraints
-
-- **Budget**: ₹0 (100% free and open-source; no paid APIs or subscriptions).
-- **Operating System**: Windows
-- **Hardware**: Samsung Galaxy Book4 (16 GB RAM, CPU-only, no dedicated GPU).
-- **Design Principle**: Lightweight, memory-conscious, and CPU-friendly—no large model downloads or unnecessary dependencies.
+- **Simulated Remediation Only**: Approving/rejecting actions updates SQLite `approval_status` only; no OS commands are executed.
+- **Local Single-User Scope**: No built-in API authentication, TLS, or rate-limiting.
+- **Synthetic Telemetry**: Non-overlapping single-service fault windows.
