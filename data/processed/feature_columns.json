@@ -1,0 +1,20 @@
+[
+  "cpu_usage",
+  "memory_usage",
+  "api_latency_ms",
+  "error_rate",
+  "request_rate",
+  "disk_usage",
+  "network_io",
+  "db_connections",
+  "cpu_usage_rolling_mean",
+  "cpu_usage_rolling_std",
+  "memory_usage_rolling_mean",
+  "memory_usage_change",
+  "api_latency_rolling_mean",
+  "api_latency_change",
+  "error_rate_rolling_mean",
+  "db_connections_rolling_mean",
+  "db_connections_change",
+  "request_rate_rolling_mean"
+]

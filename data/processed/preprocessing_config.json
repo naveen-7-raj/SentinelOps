@@ -1,0 +1,19 @@
+{
+  "rolling_window": 10,
+  "target_proportions": {
+    "train": 0.7,
+    "validation": 0.15,
+    "test": 0.15
+  },
+  "actual_counts": {
+    "train": 3849,
+    "validation": 826,
+    "test": 825
+  },
+  "excluded_columns": [
+    "timestamp",
+    "incident_type",
+    "is_anomaly"
+  ],
+  "feature_count": 18
+}

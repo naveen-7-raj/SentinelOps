@@ -1,0 +1,34 @@
+{
+  "original_record_count": 5500,
+  "processed_record_count": 5500,
+  "missing_value_summary": {
+    "timestamp": 0,
+    "cpu_usage": 0,
+    "memory_usage": 0,
+    "api_latency_ms": 0,
+    "error_rate": 0,
+    "db_connections": 0,
+    "request_rate": 0,
+    "disk_usage": 0,
+    "network_io": 0,
+    "incident_type": 0,
+    "is_anomaly": 0
+  },
+  "duplicate_timestamp_count": 0,
+  "incident_distribution": {
+    "normal": 4774,
+    "api_latency_degradation": 199,
+    "cpu_spike": 183,
+    "db_connection_exhaustion": 143,
+    "error_rate_spike": 108,
+    "memory_leak": 93
+  },
+  "validation_results": {
+    "schema_valid": true,
+    "chronological_order_valid": true,
+    "metric_ranges_valid": true,
+    "labels_valid": true,
+    "no_missing_values": true,
+    "no_duplicate_timestamps": true
+  }
+}

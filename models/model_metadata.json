@@ -1,0 +1,732 @@
+{
+  "training_timestamp_utc": "2026-12-10T09:22:19.586927+00:00",
+  "random_seed": 42,
+  "feature_columns": [
+    "cpu_usage",
+    "memory_usage",
+    "api_latency_ms",
+    "error_rate",
+    "request_rate",
+    "disk_usage",
+    "network_io",
+    "db_connections",
+    "cpu_usage_rolling_mean",
+    "cpu_usage_rolling_std",
+    "memory_usage_rolling_mean",
+    "memory_usage_change",
+    "api_latency_rolling_mean",
+    "api_latency_change",
+    "error_rate_rolling_mean",
+    "db_connections_rolling_mean",
+    "db_connections_change",
+    "request_rate_rolling_mean"
+  ],
+  "row_counts": {
+    "train": 3849,
+    "validation": 826,
+    "test": 825
+  },
+  "hyperparameters": {
+    "isolation_forest": {
+      "n_estimators": 150,
+      "contamination": 0.08
+    },
+    "random_forest": {
+      "n_estimators": 150,
+      "max_depth": 16,
+      "class_weight": "balanced"
+    },
+    "xgboost_classifier": {
+      "max_depth": 8,
+      "learning_rate": 0.05,
+      "n_estimators": 200,
+      "tree_method": "hist"
+    }
+  },
+  "validation_metrics": {
+    "dummy_most_frequent": {
+      "accuracy": 0.7941888619854721,
+      "precision_macro": 0.26472962066182404,
+      "recall_macro": 0.3333333333333333,
+      "macro_f1": 0.29509671614934774,
+      "weighted_f1": 0.7030875755229011,
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          92
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          78
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          656
+        ]
+      ],
+      "per_class_report": {
+        "api_latency_degradation": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 92.0
+        },
+        "cpu_spike": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "db_connection_exhaustion": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 78.0
+        },
+        "error_rate_spike": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "memory_leak": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "normal": {
+          "precision": 0.7941888619854721,
+          "recall": 1.0,
+          "f1-score": 0.8852901484480432,
+          "support": 656.0
+        },
+        "accuracy": 0.7941888619854721,
+        "macro avg": {
+          "precision": 0.13236481033091202,
+          "recall": 0.16666666666666666,
+          "f1-score": 0.14754835807467387,
+          "support": 826.0
+        },
+        "weighted avg": {
+          "precision": 0.6307359485017794,
+          "recall": 0.7941888619854721,
+          "f1-score": 0.7030875755229011,
+          "support": 826.0
+        }
+      }
+    },
+    "isolation_forest": {
+      "precision": 1.0,
+      "recall": 0.9470588235294117,
+      "f1_score": 0.972809667673716,
+      "anomaly_detection_rate": 0.19491525423728814,
+      "confusion_matrix": [
+        [
+          656,
+          0
+        ],
+        [
+          9,
+          161
+        ]
+      ]
+    },
+    "random_forest": {
+      "accuracy": 0.8849878934624698,
+      "precision_macro": 0.38575249656606153,
+      "recall_macro": 0.38489409141583053,
+      "macro_f1": 0.3688662207208092,
+      "weighted_f1": 0.8782662419604409,
+      "confusion_matrix": [
+        [
+          19,
+          5,
+          67,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          21,
+          0,
+          56,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          656
+        ]
+      ],
+      "per_class_report": {
+        "api_latency_degradation": {
+          "precision": 0.475,
+          "recall": 0.20652173913043478,
+          "f1-score": 0.2878787878787879,
+          "support": 92.0
+        },
+        "cpu_spike": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "db_connection_exhaustion": {
+          "precision": 0.45528455284552843,
+          "recall": 0.717948717948718,
+          "f1-score": 0.5572139303482587,
+          "support": 78.0
+        },
+        "error_rate_spike": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "memory_leak": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "normal": {
+          "precision": 0.9984779299847792,
+          "recall": 1.0,
+          "f1-score": 0.9992383853769993,
+          "support": 656.0
+        },
+        "accuracy": 0.8849878934624698,
+        "macro avg": {
+          "precision": 0.32146041380505125,
+          "recall": 0.32074507617985876,
+          "f1-score": 0.307388517267341,
+          "support": 826.0
+        },
+        "weighted avg": {
+          "precision": 0.8888785922420901,
+          "recall": 0.8849878934624698,
+          "f1-score": 0.8782662419604409,
+          "support": 826.0
+        }
+      }
+    },
+    "xgboost_classifier": {
+      "accuracy": 0.8837772397094431,
+      "precision_macro": 0.3970289193302892,
+      "recall_macro": 0.38974358974358975,
+      "macro_f1": 0.3933117293629816,
+      "weighted_f1": 0.8849290087160635,
+      "confusion_matrix": [
+        [
+          0,
+          89,
+          1,
+          1,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          74,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          656
+        ]
+      ],
+      "per_class_report": {
+        "api_latency_degradation": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 92.0
+        },
+        "cpu_spike": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "db_connection_exhaustion": {
+          "precision": 0.9866666666666667,
+          "recall": 0.9487179487179487,
+          "f1-score": 0.9673202614379085,
+          "support": 78.0
+        },
+        "error_rate_spike": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "memory_leak": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "normal": {
+          "precision": 0.9984779299847792,
+          "recall": 1.0,
+          "f1-score": 0.9992383853769993,
+          "support": 656.0
+        },
+        "accuracy": 0.8837772397094431,
+        "macro avg": {
+          "precision": 0.330857432775241,
+          "recall": 0.3247863247863248,
+          "f1-score": 0.32775977446915133,
+          "support": 826.0
+        },
+        "weighted avg": {
+          "precision": 0.8861519637651516,
+          "recall": 0.8837772397094431,
+          "f1-score": 0.8849290087160635,
+          "support": 826.0
+        }
+      }
+    }
+  },
+  "test_metrics": {
+    "dummy_most_frequent": {
+      "accuracy": 1.0,
+      "precision_macro": 1.0,
+      "recall_macro": 1.0,
+      "macro_f1": 1.0,
+      "weighted_f1": 1.0,
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          825
+        ]
+      ],
+      "per_class_report": {
+        "api_latency_degradation": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "cpu_spike": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "db_connection_exhaustion": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "error_rate_spike": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "memory_leak": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "normal": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 825.0
+        },
+        "accuracy": 1.0,
+        "macro avg": {
+          "precision": 0.16666666666666666,
+          "recall": 0.16666666666666666,
+          "f1-score": 0.16666666666666666,
+          "support": 825.0
+        },
+        "weighted avg": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 825.0
+        }
+      }
+    },
+    "isolation_forest": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "anomaly_detection_rate": 0.0,
+      "confusion_matrix": [
+        [
+          825,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "random_forest": {
+      "accuracy": 1.0,
+      "precision_macro": 1.0,
+      "recall_macro": 1.0,
+      "macro_f1": 1.0,
+      "weighted_f1": 1.0,
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          825
+        ]
+      ],
+      "per_class_report": {
+        "api_latency_degradation": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "cpu_spike": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "db_connection_exhaustion": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "error_rate_spike": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "memory_leak": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "normal": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 825.0
+        },
+        "accuracy": 1.0,
+        "macro avg": {
+          "precision": 0.16666666666666666,
+          "recall": 0.16666666666666666,
+          "f1-score": 0.16666666666666666,
+          "support": 825.0
+        },
+        "weighted avg": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 825.0
+        }
+      }
+    },
+    "xgboost_classifier": {
+      "accuracy": 1.0,
+      "precision_macro": 1.0,
+      "recall_macro": 1.0,
+      "macro_f1": 1.0,
+      "weighted_f1": 1.0,
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          825
+        ]
+      ],
+      "per_class_report": {
+        "api_latency_degradation": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "cpu_spike": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "db_connection_exhaustion": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "error_rate_spike": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "memory_leak": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "normal": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 825.0
+        },
+        "accuracy": 1.0,
+        "macro avg": {
+          "precision": 0.16666666666666666,
+          "recall": 0.16666666666666666,
+          "f1-score": 0.16666666666666666,
+          "support": 825.0
+        },
+        "weighted avg": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 825.0
+        }
+      }
+    }
+  },
+  "selected_supervised_model": "xgboost_classifier",
+  "selection_reason": "Higher or equal validation Macro F1 (0.3933 vs Random Forest 0.3689)."
+}
