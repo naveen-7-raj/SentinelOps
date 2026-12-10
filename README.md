@@ -33,6 +33,23 @@ flowchart LR
 - **FastAPI + SQLite**: REST API (`/api/health`, `/api/health/live`, `/api/health/ready`, `/metrics`, `/api/telemetry`, `/api/incidents`, `/api/investigations`, `/api/remediation`) with `X-Request-ID` correlation logging (`src/api/`, `src/database/`, `src/utils/`).
 - **Streamlit Dashboard**: Dark-themed AIOps UI (`src/dashboard/`).
 
+## Dashboard Screenshots
+
+### Overview & System Health
+![SentinelOps Overview](docs/screenshots/sentinelops_overview.png)
+
+### Infrastructure Telemetry
+![SentinelOps Telemetry](docs/screenshots/sentinelops_telemetry.png)
+
+### Incident Management
+![SentinelOps Incidents](docs/screenshots/sentinelops_incidents.png)
+
+### AI Incident Investigation
+![SentinelOps Investigation](docs/screenshots/sentinelops_investigation.png)
+
+### Human-in-the-Loop Remediation Approval
+![SentinelOps Remediation](docs/screenshots/sentinelops_remediation.png)
+
 ## Quick Start (Windows PowerShell, Python 3.12)
 
 > **Note**: CI is verified on **Python 3.12** (`ubuntu-latest`). Local Windows execution requires installing **Python 3.12** (https://www.python.org/downloads/release/python-3128/).

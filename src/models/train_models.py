@@ -17,6 +17,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import IsolationForest, RandomForestClassifier
 from sklearn.utils.class_weight import compute_sample_weight
 from xgboost import XGBClassifier
@@ -64,6 +65,12 @@ def train_and_evaluate(
     encoder, y_train_enc, y_val_enc, y_test_enc = encode_labels(y_train_inc, y_val_inc, y_test_inc)
     class_names = list(encoder.classes_)
 
+    # 0. DummyClassifier Baseline (majority class)
+    dummy_clf = DummyClassifier(strategy="most_frequent", random_state=seed)
+    dummy_clf.fit(X_train_scaled, y_train_enc)
+    dummy_val_metrics = evaluate_supervised_classifier(y_val_enc, dummy_clf.predict(X_val_scaled), class_names)
+    dummy_test_metrics = evaluate_supervised_classifier(y_test_enc, dummy_clf.predict(X_test_scaled), class_names)
+
     # 1. Isolation Forest (unsupervised: NO labels used during fitting)
     iso_forest = IsolationForest(
         n_estimators=150,
@@ -87,19 +94,33 @@ def train_and_evaluate(
     rf_val_metrics = evaluate_supervised_classifier(y_val_enc, rf_clf.predict(X_val_scaled), class_names)
     rf_test_metrics = evaluate_supervised_classifier(y_test_enc, rf_clf.predict(X_test_scaled), class_names)
 
-    # 3. XGBoost Classifier (supervised, CPU-friendly hist)
+    # 3. XGBoost Classifier (supervised, CPU-friendly hist, validation-only tuning)
     sample_weights = compute_sample_weight(class_weight="balanced", y=y_train_enc)
-    xgb_clf = XGBClassifier(
-        n_estimators=150,
-        max_depth=6,
-        learning_rate=0.1,
-        tree_method="hist",
-        random_state=seed,
-        n_jobs=-1,
-        eval_metric="mlogloss",
-    )
-    xgb_clf.fit(X_train_scaled, y_train_enc, sample_weight=sample_weights)
-    xgb_val_metrics = evaluate_supervised_classifier(y_val_enc, xgb_clf.predict(X_val_scaled), class_names)
+    xgb_grid = [
+        {"max_depth": 4, "learning_rate": 0.05, "n_estimators": 150},
+        {"max_depth": 6, "learning_rate": 0.1, "n_estimators": 150},
+        {"max_depth": 4, "learning_rate": 0.1, "n_estimators": 200},
+        {"max_depth": 8, "learning_rate": 0.05, "n_estimators": 200},
+    ]
+    xgb_clf = None
+    xgb_val_metrics: dict[str, Any] = {}
+    best_xgb_params: dict[str, Any] = {}
+    for params in xgb_grid:
+        cand = XGBClassifier(
+            **params,
+            tree_method="hist",
+            random_state=seed,
+            n_jobs=-1,
+            eval_metric="mlogloss",
+        )
+        cand.fit(X_train_scaled, y_train_enc, sample_weight=sample_weights)
+        cand_val = evaluate_supervised_classifier(y_val_enc, cand.predict(X_val_scaled), class_names)
+        if not xgb_val_metrics or cand_val["macro_f1"] > xgb_val_metrics["macro_f1"]:
+            xgb_clf = cand
+            xgb_val_metrics = cand_val
+            best_xgb_params = params
+
+    assert xgb_clf is not None
     xgb_test_metrics = evaluate_supervised_classifier(y_test_enc, xgb_clf.predict(X_test_scaled), class_names)
 
     # Select best supervised model using validation Macro F1
@@ -130,6 +151,15 @@ def train_and_evaluate(
     # Save reports
     comparison_df = pd.DataFrame(
         [
+            {
+                "model": "dummy_most_frequent",
+                "val_accuracy": dummy_val_metrics["accuracy"],
+                "val_macro_f1": dummy_val_metrics["macro_f1"],
+                "val_weighted_f1": dummy_val_metrics["weighted_f1"],
+                "test_accuracy": dummy_test_metrics["accuracy"],
+                "test_macro_f1": dummy_test_metrics["macro_f1"],
+                "test_weighted_f1": dummy_test_metrics["weighted_f1"],
+            },
             {
                 "model": "random_forest",
                 "val_accuracy": rf_val_metrics["accuracy"],
@@ -178,14 +208,16 @@ def train_and_evaluate(
         "hyperparameters": {
             "isolation_forest": {"n_estimators": 150, "contamination": IF_CONTAMINATION},
             "random_forest": {"n_estimators": 150, "max_depth": 16, "class_weight": "balanced"},
-            "xgboost_classifier": {"n_estimators": 150, "max_depth": 6, "learning_rate": 0.1, "tree_method": "hist"},
+            "xgboost_classifier": {**best_xgb_params, "tree_method": "hist"},
         },
         "validation_metrics": {
+            "dummy_most_frequent": dummy_val_metrics,
             "isolation_forest": if_val_metrics,
             "random_forest": rf_val_metrics,
             "xgboost_classifier": xgb_val_metrics,
         },
         "test_metrics": {
+            "dummy_most_frequent": dummy_test_metrics,
             "isolation_forest": if_test_metrics,
             "random_forest": rf_test_metrics,
             "xgboost_classifier": xgb_test_metrics,
