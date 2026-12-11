@@ -121,6 +121,44 @@ class SentinelOpsClient:
             params["service_name"] = service_name
         return self._request("GET", "/api/multi-service/telemetry", params=params)
 
+    def get_live_telemetry_health(self) -> ApiResponse:
+        return self._request("GET", "/api/live-telemetry/health")
+
+    def get_live_telemetry_services(self) -> ApiResponse:
+        return self._request("GET", "/api/live-telemetry/services")
+
+    def get_live_telemetry_latest(
+        self, service_name: Optional[str] = None, limit: int = 50
+    ) -> ApiResponse:
+        params: dict[str, Any] = {"limit": limit}
+        if service_name:
+            params["service_name"] = service_name
+        return self._request("GET", "/api/live-telemetry/latest", params=params)
+
+    def collect_live_telemetry(self) -> ApiResponse:
+        return self._request("POST", "/api/live-telemetry/collect", json={})
+
+    def get_detection_statistics(self) -> ApiResponse:
+        return self._request("GET", "/api/detection/statistics")
+
+    def get_detection_anomalies(self, limit: int = 20) -> ApiResponse:
+        return self._request("GET", "/api/detection/anomalies", params={"limit": limit})
+
+    def evaluate_live_detection(self) -> ApiResponse:
+        return self._request("POST", "/api/detection/evaluate", json={})
+
+    def get_docker_remediation_health(self) -> ApiResponse:
+        return self._request("GET", "/api/remediation/docker/health")
+
+    def get_docker_remediation_recommendations(self) -> ApiResponse:
+        return self._request("GET", "/api/remediation/docker/recommendations")
+
+    def approve_docker_remediation(self, remediation_id: str) -> ApiResponse:
+        return self._request("POST", f"/api/remediation/docker/{remediation_id}/approve")
+
+    def reject_docker_remediation(self, remediation_id: str) -> ApiResponse:
+        return self._request("POST", f"/api/remediation/docker/{remediation_id}/reject")
+
     def investigate_multi_service(
         self, incident_id: str, incident_time: str, window_minutes: int = 30
     ) -> ApiResponse:

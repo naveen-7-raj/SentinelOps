@@ -9,11 +9,13 @@ import streamlit as st
 from src.dashboard.api_client import SentinelOpsClient
 from src.dashboard.components.incident_table import render_incident_table
 from src.dashboard.components.investigation_view import render_investigation_view
+from src.dashboard.components.live_monitoring_view import render_live_monitoring_view
 from src.dashboard.components.metric_cards import render_overview
 from src.dashboard.components.multi_service_view import render_multi_service_view
 from src.dashboard.components.remediation_panel import render_remediation_panel
 from src.dashboard.components.sidebar import render_sidebar
 from src.dashboard.components.telemetry_charts import render_telemetry_charts
+from src.dashboard.theme import inject_enterprise_theme, render_page_header
 
 st.set_page_config(
     page_title="SENTINELOPS | Autonomous AI Incident Investigator",
@@ -21,33 +23,22 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Dark cybersecurity AIOps styling
-st.markdown(
-    """
-    <style>
-    .stApp { background-color: #0b1120; color: #f8fafc; }
-    [data-testid="stSidebar"] { background-color: #111827; border-right: 1px solid #1e293b; }
-    [data-testid="stMetric"] {
-        background-color: #111827;
-        border: 1px solid #1e293b;
-        border-left: 3px solid #3b82f6;
-        border-radius: 8px;
-        padding: 14px 16px;
-    }
-    .stButton > button[kind="primary"] {
-        background-color: #3b82f6;
-        border-color: #3b82f6;
-        color: #f8fafc;
-    }
-    h1, h2, h3 { color: #f8fafc; letter-spacing: -0.01em; }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
+inject_enterprise_theme()
+
+PAGE_META: dict[str, tuple[str, str]] = {
+    "Overview": ("Operations Overview", "Real-time system health, incident activity, and operational KPIs"),
+    "Telemetry": ("Infrastructure Telemetry", "Time-series metrics with anomaly highlighting and service filtering"),
+    "Live Monitoring": ("Live Telemetry Monitoring", "Real-time Prometheus & OpenTelemetry metrics from local containers"),
+    "Incidents": ("Incident Management", "Track, filter, create, and inspect simulated incidents"),
+    "Investigation": ("AI Incident Investigation", "Evidence-driven root-cause analysis and candidate hypotheses"),
+    "Remediation": ("Human-in-the-Loop Remediation", "Simulated remediation proposals requiring explicit human approval"),
+    "Multi-Service": ("Multi-Service Monitoring", "Six-service dependency topology, health cards, and fault propagation"),
+}
 
 
 def main() -> None:
-    page, base_url, refresh = render_sidebar()
+    backend_state = st.session_state.get("backend_online")
+    page, base_url, refresh = render_sidebar(backend_online=backend_state)
     if refresh:
         st.rerun()
 
@@ -56,22 +47,11 @@ def main() -> None:
     with st.spinner("Connecting to SentinelOps backend..."):
         health_resp = client.get_health()
 
-    h1, h2 = st.columns([3, 1])
-    with h1:
-        st.title("SENTINELOPS")
-        st.caption("Autonomous AI Incident Investigator")
-    with h2:
-        status_label = "ONLINE" if (health_resp.ok and health_resp.data.get("status") == "ok") else "OFFLINE"
-        status_color = "#22c55e" if status_label == "ONLINE" else "#ef4444"
-        now_utc = datetime.now(timezone.utc).strftime("%H:%M:%S UTC")
-        st.markdown(
-            f"<div style='text-align:right;padding-top:14px;'>"
-            f"<span style='background:{status_color}22;color:{status_color};padding:4px 10px;"
-            f"border-radius:12px;font-weight:600;font-size:0.85rem;'>● {status_label}</span>"
-            f"<div style='color:#94a3b8;font-size:0.75rem;margin-top:4px;'>Updated {now_utc}</div>"
-            f"</div>",
-            unsafe_allow_html=True,
-        )
+    backend_ok = health_resp.ok and health_resp.data.get("status") == "ok"
+    st.session_state["backend_online"] = backend_ok
+    now_utc = datetime.now(timezone.utc).strftime("%H:%M:%S UTC")
+    title, desc = PAGE_META.get(page, ("SentinelOps", "Autonomous AI Incident Investigator"))
+    render_page_header(title=title, description=desc, backend_online=backend_ok, last_updated=now_utc)
 
     if not health_resp.ok:
         st.error(health_resp.error or "Backend unavailable. Start the SentinelOps API server.")
@@ -80,35 +60,43 @@ def main() -> None:
         inc_resp = client.get_incidents()
         inv_resp = client.get_investigations()
         rem_resp = client.get_remediations()
+        tel_resp = client.get_telemetry(limit=150)
+        ms_resp = client.get_multi_service_topology()
+        lh_resp = client.get_live_telemetry_health()
+        dh_resp = client.get_docker_remediation_health()
+        services_count = len(ms_resp.data.get("services", [])) if (ms_resp.ok and isinstance(ms_resp.data, dict)) else None
+        tel_records = tel_resp.data.get("records", []) if (tel_resp.ok and isinstance(tel_resp.data, dict)) else None
         render_overview(
             health=health_resp.data if health_resp.ok else None,
             incidents=inc_resp.data if inc_resp.ok else None,
             investigations=inv_resp.data if inv_resp.ok else None,
             remediations=rem_resp.data if rem_resp.ok else None,
+            telemetry=tel_records,
+            services_monitored=services_count,
+            live_health=lh_resp.data if lh_resp.ok else None,
+            docker_health=dh_resp.data if dh_resp.ok else None,
         )
     elif page == "Telemetry":
-        st.subheader("Infrastructure Telemetry")
         tel_resp = client.get_telemetry(limit=300)
         if not tel_resp.ok:
             st.error(tel_resp.error or "Unable to fetch telemetry.")
         else:
             render_telemetry_charts(tel_resp.data)
+    elif page == "Live Monitoring":
+        render_live_monitoring_view(client)
     elif page == "Incidents":
-        st.subheader("Incident Management")
         inc_resp = client.get_incidents()
         if not inc_resp.ok:
             st.error(inc_resp.error or "Unable to fetch incidents.")
         else:
             render_incident_table(inc_resp.data, client=client)
     elif page == "Investigation":
-        st.subheader("AI Incident Investigation")
         inc_resp = client.get_incidents()
         if not inc_resp.ok:
             st.error(inc_resp.error or "Unable to fetch incidents.")
         else:
             render_investigation_view(client, inc_resp.data)
     elif page == "Remediation":
-        st.subheader("Human-in-the-Loop Remediation Approval")
         rem_resp = client.get_remediations()
         if not rem_resp.ok:
             st.error(rem_resp.error or "Unable to fetch remediation recommendations.")
