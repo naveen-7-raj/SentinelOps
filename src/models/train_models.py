@@ -224,6 +224,17 @@ def train_and_evaluate(
         },
         "selected_supervised_model": selected_model,
         "selection_reason": selection_reason,
+        "global_feature_importance": sorted(
+            [
+                {"feature": f, "importance": round(float(imp), 4)}
+                for f, imp in zip(
+                    feature_cols,
+                    (rf_clf if selected_model == "random_forest" else xgb_clf).feature_importances_,
+                )
+            ],
+            key=lambda x: x["importance"],
+            reverse=True,
+        ),
     }
     (mod_path / "model_metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
     return metadata

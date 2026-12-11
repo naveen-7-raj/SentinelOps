@@ -218,13 +218,15 @@ def schedule_incidents(n_records: int, seed: int = 42) -> list[IncidentWindow]:
         "cpu_spike",
         "api_latency_degradation",
         "db_connection_exhaustion",
+        "cpu_spike",
+        "error_rate_spike",
     ]
     n_incidents = len(scenario_sequence)
-    slot_size = n_records // (n_incidents + 1)
+    slot_size = n_records // n_incidents
     windows: list[IncidentWindow] = []
 
     for i, inc_type in enumerate(scenario_sequence):
-        slot_start = (i + 1) * slot_size - slot_size // 2
+        slot_start = i * slot_size + slot_size // 2
         duration = int(rng.integers(low=45, high=min(120, max(46, slot_size - 20))))
         start_idx = max(20, min(slot_start, n_records - duration - 20))
         end_idx = start_idx + duration

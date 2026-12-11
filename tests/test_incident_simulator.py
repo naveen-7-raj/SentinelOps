@@ -47,6 +47,12 @@ def test_all_incident_types_present_in_full_run(tmp_path: Path) -> None:
     assert len(meta) >= 5
     validate_telemetry(df)
 
+    # Verify final 15% test period contains normal + at least 2 distinct incident classes
+    test_slice = df.iloc[int(len(df) * 0.85) :]
+    test_classes = set(test_slice["incident_type"].unique())
+    assert "normal" in test_classes
+    assert len(test_classes - {"normal"}) >= 2
+
 
 def test_invalid_incident_type_raises() -> None:
     df = generate_baseline_telemetry(n_records=200, seed=1)
