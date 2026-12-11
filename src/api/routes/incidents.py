@@ -32,10 +32,14 @@ def _serialize_incident(record) -> dict[str, object]:
 def get_incidents(
     severity: Optional[str] = Query(default=None),
     status_filter: Optional[str] = Query(default=None, alias="status"),
+    limit: int = Query(default=100, ge=1, le=1000),
+    offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
 ) -> list[dict[str, object]]:
-    """Return recorded incidents with optional severity and status filters."""
-    records = repository.list_incidents(db, severity=severity, status=status_filter)
+    """Return recorded incidents with optional severity, status, and pagination."""
+    records = repository.list_incidents(
+        db, severity=severity, status=status_filter, limit=limit, offset=offset
+    )
     return [_serialize_incident(r) for r in records]
 
 

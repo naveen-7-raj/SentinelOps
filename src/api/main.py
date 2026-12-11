@@ -9,7 +9,7 @@ import uuid
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, PlainTextResponse
 
-from src.api.routes import health, incidents, investigations, remediation, telemetry
+from src.api.routes import health, incidents, investigations, predict, remediation, telemetry
 from src.database.connection import init_db
 from src.utils.logger import get_logger, request_id_ctx
 from src.utils.metrics import metrics_registry
@@ -42,6 +42,7 @@ app.include_router(telemetry.router)
 app.include_router(incidents.router)
 app.include_router(investigations.router)
 app.include_router(remediation.router)
+app.include_router(predict.router)
 
 
 @app.middleware("http")

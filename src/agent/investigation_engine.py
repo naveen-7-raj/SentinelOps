@@ -43,7 +43,11 @@ class InvestigationEngine:
             len(evidence),
         )
 
-        hypotheses = analyze_root_causes(stats_by_metric)
+        hypotheses = analyze_root_causes(
+            stats_by_metric,
+            predicted_incident_type=incident.predicted_incident_type,
+            detection_confidence=incident.detection_confidence,
+        )
         logger.info(
             "hypotheses_generated incident_id=%s count=%d",
             incident.incident_id,

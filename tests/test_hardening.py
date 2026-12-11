@@ -89,3 +89,35 @@ def test_duplicate_approval_rejected(client: TestClient) -> None:
 
     assert client.post(f"/api/remediation/{action_id}/approve").status_code == 200
     assert client.post(f"/api/remediation/{action_id}/approve").status_code == 400
+
+
+def test_invalid_incident_id_characters_rejected(client: TestClient) -> None:
+    resp = client.post(
+        "/api/incidents",
+        json={
+            "incident_id": "../bad-id",
+            "timestamp": "2026-01-01T10:00:00",
+            "severity": "high",
+            "detected_anomaly": True,
+        },
+    )
+    assert resp.status_code == 422
+
+
+def test_repository_rollback_on_sqlalchemy_error(tmp_path: Path) -> None:
+    from unittest.mock import MagicMock
+    from sqlalchemy.exc import SQLAlchemyError
+    from src.agent.schemas import InvestigationReport
+    from src.database import repository
+
+    mock_db = MagicMock()
+    mock_db.commit.side_effect = SQLAlchemyError("disk full")
+    report = InvestigationReport(
+        incident_id="INC-RB-01",
+        summary="Test",
+        confidence=0.5,
+        investigation_status="completed",
+    )
+    with pytest.raises(SQLAlchemyError):
+        repository.save_investigation(mock_db, report)
+    mock_db.rollback.assert_called_once()

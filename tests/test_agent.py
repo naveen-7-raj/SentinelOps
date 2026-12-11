@@ -107,3 +107,21 @@ def test_timeline_chronological_and_deterministic_investigation() -> None:
 
     approved = update_approval_status(r1.recommended_actions[0], "approved")
     assert approved.approval_status == "approved"
+
+
+def test_cascading_failure_and_ml_signal_alignment() -> None:
+    df = _sample_telemetry()
+    inc = Incident(
+        incident_id="INC-CASCADE-01",
+        timestamp=datetime(2026, 1, 1, 10, 9),
+        severity="critical",
+        detected_anomaly=True,
+        affected_metrics=["cpu_usage", "db_connections", "api_latency_ms", "error_rate"],
+        predicted_incident_type="db_connection_exhaustion",
+        detection_confidence=0.92,
+    )
+    report = InvestigationEngine(window_minutes=30).investigate(inc, df)
+    assert report.investigation_status == "completed"
+    db_hyp = next(h for h in report.root_cause_hypotheses if h.cause == "Database Connection Pool Exhaustion")
+    assert any("Cascading impact" in ev for ev in db_hyp.supporting_evidence)
+    assert any("ML classifier predicted" in ev for ev in db_hyp.supporting_evidence)

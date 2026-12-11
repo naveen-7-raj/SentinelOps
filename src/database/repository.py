@@ -42,14 +42,16 @@ def list_incidents(
     db: Session,
     severity: Optional[str] = None,
     status: Optional[str] = None,
+    limit: int = 100,
+    offset: int = 0,
 ) -> list[IncidentRecord]:
-    """List incidents with optional severity and status filters."""
+    """List incidents with optional severity, status, and pagination."""
     query = db.query(IncidentRecord)
     if severity is not None:
         query = query.filter(IncidentRecord.severity == severity)
     if status is not None:
         query = query.filter(IncidentRecord.status == status)
-    return query.order_by(IncidentRecord.timestamp.desc()).all()
+    return query.order_by(IncidentRecord.timestamp.desc()).offset(offset).limit(limit).all()
 
 
 def get_incident(db: Session, incident_id: str) -> Optional[IncidentRecord]:
@@ -93,8 +95,12 @@ def save_investigation(
             "investigated" if report.investigation_status == "completed" else "insufficient_evidence"
         )
 
-    db.commit()
-    db.refresh(inv_record)
+    try:
+        db.commit()
+        db.refresh(inv_record)
+    except SQLAlchemyError:
+        db.rollback()
+        raise
     return inv_record
 
 
@@ -130,6 +136,10 @@ def update_remediation_decision(
         raise ValueError("Cannot approve an already rejected action.")
 
     record.approval_status = decision
-    db.commit()
-    db.refresh(record)
+    try:
+        db.commit()
+        db.refresh(record)
+    except SQLAlchemyError:
+        db.rollback()
+        raise
     return record

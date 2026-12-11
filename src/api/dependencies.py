@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
 from pathlib import Path
 
 import pandas as pd
@@ -22,15 +23,20 @@ def get_telemetry_path() -> Path | None:
     return None
 
 
-def get_telemetry_df() -> pd.DataFrame:
-    """Load available telemetry DataFrame, or return an empty DataFrame."""
-    path = get_telemetry_path()
-    if path is None:
-        return pd.DataFrame()
-    df = pd.read_csv(path)
+@lru_cache(maxsize=2)
+def _read_telemetry_cached(path_str: str, mtime_ns: int) -> pd.DataFrame:
+    df = pd.read_csv(path_str)
     if "timestamp" in df.columns:
         df["timestamp"] = pd.to_datetime(df["timestamp"])
     return df
+
+
+def get_telemetry_df() -> pd.DataFrame:
+    """Load available telemetry DataFrame (cached by file mtime), or return empty."""
+    path = get_telemetry_path()
+    if path is None:
+        return pd.DataFrame()
+    return _read_telemetry_cached(str(path), path.stat().st_mtime_ns).copy()
 
 
 def get_ml_models_status() -> dict[str, bool]:

@@ -16,7 +16,7 @@ RiskLevel = Literal["low", "medium", "high"]
 class Incident(BaseModel):
     """Represents a detected infrastructure incident to investigate."""
 
-    incident_id: str = Field(..., min_length=1)
+    incident_id: str = Field(..., min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
     timestamp: datetime
     severity: SeverityLevel
     detected_anomaly: bool
@@ -50,7 +50,7 @@ class RootCauseHypothesis(BaseModel):
 class RemediationRecommendation(BaseModel):
     """Represents a safe, human-approved corrective action recommendation."""
 
-    action_id: str = Field(..., min_length=1)
+    action_id: str = Field(..., min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
     action: str = Field(..., min_length=1)
     reason: str = Field(..., min_length=1)
     expected_effect: str = Field(..., min_length=1)
@@ -69,7 +69,7 @@ class RemediationRecommendation(BaseModel):
 class InvestigationReport(BaseModel):
     """Structured output of an autonomous incident investigation."""
 
-    incident_id: str = Field(..., min_length=1)
+    incident_id: str = Field(..., min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
     summary: str = Field(..., min_length=1)
     timeline: list[dict[str, str]] = Field(default_factory=list)
     collected_evidence: list[Evidence] = Field(default_factory=list)

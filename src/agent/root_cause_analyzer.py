@@ -31,10 +31,21 @@ def _build_hypothesis(
     )
 
 
+_ML_TO_CAUSE: dict[str, str] = {
+    "cpu_spike": "CPU Resource Saturation",
+    "memory_leak": "Memory Leak or Exhaustion",
+    "db_connection_exhaustion": "Database Connection Pool Exhaustion",
+    "api_latency_degradation": "API Service Degradation",
+    "error_rate_spike": "API Service Degradation",
+}
+
+
 def analyze_root_causes(
     stats_by_metric: dict[str, dict[str, Any]],
+    predicted_incident_type: str | None = None,
+    detection_confidence: float | None = None,
 ) -> list[RootCauseHypothesis]:
-    """Evaluate multiple candidate root causes from collected metric statistics."""
+    """Evaluate multiple candidate root causes from collected metric statistics and ML signals."""
     available_stats = {m: s for m, s in stats_by_metric.items() if s.get("available")}
     if not available_stats:
         return []
@@ -124,6 +135,24 @@ def analyze_root_causes(
                     alternatives=["Bad deployment", "Downstream dependency timeout"],
                 )
             )
+
+    # Cascading failure check: DB saturation + high latency + elevated errors
+    if db and lat and err and db["max"] >= 350.0 and lat["max"] >= 300.0 and err["max"] >= 5.0:
+        for h in hypotheses:
+            if h.cause == "Database Connection Pool Exhaustion":
+                h.supporting_evidence.append(
+                    f"Cascading impact: DB saturation coincided with latency={lat['max']:.1f}ms and error_rate={err['max']:.2f}%"
+                )
+
+    # Align ML prediction signal as supporting evidence when consistent
+    if predicted_incident_type and predicted_incident_type in _ML_TO_CAUSE:
+        target_cause = _ML_TO_CAUSE[predicted_incident_type]
+        conf_str = f"{detection_confidence:.2f}" if detection_confidence is not None else "n/a"
+        for h in hypotheses:
+            if h.cause == target_cause:
+                h.supporting_evidence.append(
+                    f"ML classifier predicted '{predicted_incident_type}' (score={conf_str})"
+                )
 
     hypotheses.sort(key=lambda h: h.confidence, reverse=True)
     return hypotheses
