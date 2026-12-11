@@ -83,6 +83,12 @@ class SentinelOpsClient:
             params["status"] = status
         return self._request("GET", "/api/incidents", params=params)
 
+    def create_incident(self, payload: dict[str, Any]) -> ApiResponse:
+        return self._request("POST", "/api/incidents", json=payload)
+
+    def predict_incident(self, payload: dict[str, Any]) -> ApiResponse:
+        return self._request("POST", "/api/predict", json=payload)
+
     def investigate_incident(self, incident_id: str) -> ApiResponse:
         return self._request("POST", f"/api/incidents/{incident_id}/investigate")
 

@@ -28,10 +28,10 @@ flowchart LR
 ## Key Implemented Capabilities
 
 - **Telemetry Simulation & Causal Preprocessing**: 5,500+ 1-minute rows with diurnal cycles, AR(1) noise, 5 fault scenarios, chronological 70/15/15 splitting, and 10 causal rolling/diff features (`src/simulation/`, `src/preprocessing/`).
-- **CPU-Friendly ML**: Unsupervised Isolation Forest, Random Forest (`class_weight="balanced"`), and XGBoost (`tree_method="hist"`), selected by validation Macro F1 (`src/models/`).
-- **Deterministic Investigation Agent**: 6 read-only tools, supporting/contradicting evidence, `insufficient_evidence` fallback, and mandatory `requires_human_approval=True` (`src/agent/`).
-- **FastAPI + SQLite**: REST API (`/api/health`, `/api/health/live`, `/api/health/ready`, `/metrics`, `/api/telemetry`, `/api/incidents`, `/api/investigations`, `/api/remediation`) with `X-Request-ID` correlation logging (`src/api/`, `src/database/`, `src/utils/`).
-- **Streamlit Dashboard**: Dark-themed AIOps UI (`src/dashboard/`).
+- **CPU-Friendly ML**: Unsupervised Isolation Forest, Random Forest (`class_weight="balanced"`), and XGBoost (`tree_method="hist"`), selected by validation Macro F1 (`random_forest`: `0.6645` Val / `0.7103` Test Macro F1), with live `POST /api/predict` inference and per-prediction feature importance (`src/models/`, `src/api/routes/predict.py`).
+- **Deterministic Investigation Agent**: 6 read-only tools, cascading failure detection, ML prediction alignment, supporting/contradicting evidence, `insufficient_evidence` fallback, and mandatory `requires_human_approval=True` (`src/agent/`).
+- **FastAPI + SQLite**: REST API (`/api/health*`, `/metrics`, `/api/predict`, `/api/telemetry`, `/api/incidents`, `/api/investigations`, `/api/remediation`) with `X-Request-ID` correlation logging and `50` passing `pytest` tests (`src/api/`, `src/database/`, `src/utils/`).
+- **Streamlit Dashboard**: Dark-themed AIOps UI with interactive **Create Simulated Incident** form (`src/dashboard/`).
 
 ## Dashboard Screenshots
 

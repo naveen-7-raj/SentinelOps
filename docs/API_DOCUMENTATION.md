@@ -19,8 +19,12 @@ Swagger UI is available at `http://127.0.0.1:8000/docs`.
 | Method | Endpoint | Description |
 | --- | --- | --- |
 | `GET` | `/api/health` | Backend, SQLite, dataset, ML model, and agent availability |
+| `GET` | `/api/health/live` | Liveness probe |
+| `GET` | `/api/health/ready` | Readiness probe (verifies SQLite) |
+| `GET` | `/metrics` | Prometheus text-format metrics |
+| `POST` | `/api/predict` | Live ML anomaly detection & incident classification |
 | `GET` | `/api/telemetry` | Recent telemetry records (`?limit=100`) |
-| `GET` | `/api/incidents` | List incidents (`?severity=...&status=...`) |
+| `GET` | `/api/incidents` | List incidents (`?severity=...&status=...&limit=100&offset=0`) |
 | `POST` | `/api/incidents` | Create & persist a validated incident |
 | `GET` | `/api/incidents/{incident_id}` | Retrieve one incident |
 | `POST` | `/api/incidents/{incident_id}/investigate` | Run `InvestigationEngine` and persist report |

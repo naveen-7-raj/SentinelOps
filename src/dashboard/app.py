@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
+
 import streamlit as st
 
 from src.dashboard.api_client import SentinelOpsClient
@@ -18,19 +20,25 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Dark-themed AIOps styling
+# Dark cybersecurity AIOps styling
 st.markdown(
     """
     <style>
-    .stApp { background-color: #0b1120; color: #e2e8f0; }
+    .stApp { background-color: #0b1120; color: #f8fafc; }
     [data-testid="stSidebar"] { background-color: #111827; border-right: 1px solid #1e293b; }
     [data-testid="stMetric"] {
         background-color: #111827;
         border: 1px solid #1e293b;
+        border-left: 3px solid #3b82f6;
         border-radius: 8px;
-        padding: 12px 16px;
+        padding: 14px 16px;
     }
-    h1, h2, h3 { color: #f8fafc; }
+    .stButton > button[kind="primary"] {
+        background-color: #3b82f6;
+        border-color: #3b82f6;
+        color: #f8fafc;
+    }
+    h1, h2, h3 { color: #f8fafc; letter-spacing: -0.01em; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -42,13 +50,27 @@ def main() -> None:
     if refresh:
         st.rerun()
 
-    st.title("SENTINELOPS")
-    st.caption("Autonomous AI Incident Investigator")
-
     client = SentinelOpsClient(base_url=base_url)
 
     with st.spinner("Connecting to SentinelOps backend..."):
         health_resp = client.get_health()
+
+    h1, h2 = st.columns([3, 1])
+    with h1:
+        st.title("SENTINELOPS")
+        st.caption("Autonomous AI Incident Investigator")
+    with h2:
+        status_label = "ONLINE" if (health_resp.ok and health_resp.data.get("status") == "ok") else "OFFLINE"
+        status_color = "#22c55e" if status_label == "ONLINE" else "#ef4444"
+        now_utc = datetime.now(timezone.utc).strftime("%H:%M:%S UTC")
+        st.markdown(
+            f"<div style='text-align:right;padding-top:14px;'>"
+            f"<span style='background:{status_color}22;color:{status_color};padding:4px 10px;"
+            f"border-radius:12px;font-weight:600;font-size:0.85rem;'>● {status_label}</span>"
+            f"<div style='color:#94a3b8;font-size:0.75rem;margin-top:4px;'>Updated {now_utc}</div>"
+            f"</div>",
+            unsafe_allow_html=True,
+        )
 
     if not health_resp.ok:
         st.error(health_resp.error or "Backend unavailable. Start the SentinelOps API server.")
@@ -76,7 +98,7 @@ def main() -> None:
         if not inc_resp.ok:
             st.error(inc_resp.error or "Unable to fetch incidents.")
         else:
-            render_incident_table(inc_resp.data)
+            render_incident_table(inc_resp.data, client=client)
     elif page == "Investigation":
         st.subheader("AI Incident Investigation")
         inc_resp = client.get_incidents()

@@ -22,9 +22,9 @@ Third-year B.Tech Information Technology undergraduate (CGPA 8.56) focused on bu
 ### SentinelOps — Autonomous AI Incident Investigator
 *GitHub*: https://github.com/naveen-7-raj/SentinelOps
 - Built a modular Python 3.12 incident investigation platform combining synthetic time-series telemetry (`5,500` records, 5 fault scenarios) with causal rolling feature engineering (`18` features) and chronological 70/15/15 splitting to prevent data leakage.
-- Trained and compared **Isolation Forest**, **Random Forest**, and **XGBoost (`hist`)** on CPU-only hardware, selecting XGBoost via validation Macro F1 (`0.3922` on simulated-data validation split) with `joblib` artifact serialization.
+- Trained and compared **DummyClassifier**, **Isolation Forest**, **Random Forest**, and **XGBoost (`hist`)** on CPU-only hardware, selecting Random Forest via validation Macro F1 (`0.6645` Val / `0.7103` Test Macro F1) and exposing live `POST /api/predict` inference with feature-importance explanations.
 - Implemented a deterministic **AI Investigation Engine** with 6 read-only evidence tools, supporting/contradicting hypothesis ranking, `insufficient_evidence` fallback, and mandatory human-in-the-loop (HITL) remediation approval.
-- Exposed a **FastAPI** + **SQLite** backend (`/api/health/{live,ready}`, `/metrics`, `X-Request-ID` logging) and **Streamlit** dashboard, verified by **44 passing `pytest` tests** and Python 3.12 GitHub Actions CI.
+- Exposed a **FastAPI** + **SQLite** backend (`/api/health/{live,ready}`, `/metrics`, `/api/predict`, `X-Request-ID` logging) and **Streamlit** dashboard, verified by **50 passing `pytest` tests** and Python 3.12 GitHub Actions CI.
 
 ### InspectAI
 *GitHub*: https://github.com/naveen-7-raj/InspectAI
