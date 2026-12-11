@@ -106,3 +106,30 @@ class SentinelOpsClient:
 
     def reject_remediation(self, action_id: str) -> ApiResponse:
         return self._request("POST", f"/api/remediation/{action_id}/reject")
+
+    def get_multi_service_topology(self) -> ApiResponse:
+        return self._request("GET", "/api/multi-service/topology")
+
+    def get_multi_service_health(self) -> ApiResponse:
+        return self._request("GET", "/api/multi-service/health")
+
+    def get_multi_service_telemetry(
+        self, service_name: Optional[str] = None, limit: int = 120
+    ) -> ApiResponse:
+        params: dict[str, Any] = {"limit": limit}
+        if service_name:
+            params["service_name"] = service_name
+        return self._request("GET", "/api/multi-service/telemetry", params=params)
+
+    def investigate_multi_service(
+        self, incident_id: str, incident_time: str, window_minutes: int = 30
+    ) -> ApiResponse:
+        return self._request(
+            "POST",
+            "/api/multi-service/investigate",
+            json={
+                "incident_id": incident_id,
+                "incident_time": incident_time,
+                "window_minutes": window_minutes,
+            },
+        )

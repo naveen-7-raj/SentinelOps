@@ -10,6 +10,7 @@ PAGES: tuple[str, ...] = (
     "Incidents",
     "Investigation",
     "Remediation",
+    "Multi-Service",
 )
 
 

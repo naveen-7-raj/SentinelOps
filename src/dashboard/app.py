@@ -10,6 +10,7 @@ from src.dashboard.api_client import SentinelOpsClient
 from src.dashboard.components.incident_table import render_incident_table
 from src.dashboard.components.investigation_view import render_investigation_view
 from src.dashboard.components.metric_cards import render_overview
+from src.dashboard.components.multi_service_view import render_multi_service_view
 from src.dashboard.components.remediation_panel import render_remediation_panel
 from src.dashboard.components.sidebar import render_sidebar
 from src.dashboard.components.telemetry_charts import render_telemetry_charts
@@ -113,6 +114,8 @@ def main() -> None:
             st.error(rem_resp.error or "Unable to fetch remediation recommendations.")
         else:
             render_remediation_panel(client, rem_resp.data)
+    elif page == "Multi-Service":
+        render_multi_service_view(client)
 
 
 if __name__ == "__main__":
