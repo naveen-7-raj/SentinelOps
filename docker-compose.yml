@@ -1,0 +1,68 @@
+services:
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.114.0
+    container_name: sentinelops-otel-collector
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    volumes:
+      - ./infra/otel/collector-config.yaml:/etc/otelcol-contrib/config.yaml:ro
+    ports:
+      - "127.0.0.1:4317:4317"
+      - "127.0.0.1:4318:4318"
+    networks:
+      - sentinelops-observability
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: 0.50
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: sentinelops-prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=24h"
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    depends_on:
+      - otel-collector
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:9090/-/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    networks:
+      - sentinelops-observability
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 0.75
+
+  sample-service:
+    build:
+      context: ./infra/sample_service
+    container_name: sentinelops-sample-service
+    environment:
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
+    ports:
+      - "127.0.0.1:8081:8081"
+    depends_on:
+      - otel-collector
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8081/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    networks:
+      - sentinelops-observability
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.50
+
+networks:
+  sentinelops-observability:
+    driver: bridge
+
+volumes:
+  prometheus_data:
