@@ -1,15 +1,12 @@
-# SentinelOps — Resume Project Entry
+# SentinelOps — Resume Project Entry (v0.3.0)
 
 **Project Title**: SentinelOps — Autonomous AI Incident Investigator  
-**One-Line Description**: CPU-friendly infrastructure telemetry monitoring, ML anomaly detection, deterministic root-cause analysis, and human-approved remediation platform.  
 **Repository**: https://github.com/naveen-7-raj/SentinelOps  
+**Release**: https://github.com/naveen-7-raj/SentinelOps/releases/tag/v0.3.0  
 **Tech Stack**: Python 3.12, FastAPI, SQLite, SQLAlchemy 2.0, Scikit-learn, XGBoost, Pydantic v2, Streamlit, Pytest, GitHub Actions
 
 ## ATS-Friendly Resume Bullets
-- Engineered **SentinelOps**, a modular Python 3.12 incident investigation platform combining synthetic time-series simulation (`5,500` records, 5 fault scenarios) with causal rolling feature engineering (`18` features) and strict chronological 70/15/15 splitting to prevent data leakage.
-- Trained and compared **Isolation Forest**, **Random Forest**, and **XGBoost (`hist`)** on CPU-only hardware, selecting XGBoost via validation Macro F1 (`0.3922`) with reproducible `joblib` artifact serialization.
-- Built a deterministic **AI Investigation Engine** with 6 read-only evidence tools, supporting/contradicting hypothesis ranking, `insufficient_evidence` fallback, and mandatory human-in-the-loop (HITL) remediation approval.
-- Exposed a **FastAPI** + **SQLite** backend (`/api/health/{live,ready}`, `/metrics` Prometheus exposition, `X-Request-ID` correlation logging) and a **Streamlit** dashboard, verified by **44 passing `pytest` tests** and Python 3.12 GitHub Actions CI.
-
-## 30-Second Interview Pitch
-> "I built SentinelOps to tackle alert fatigue and slow manual triage during infrastructure incidents. It simulates multi-metric telemetry, detects anomalies with CPU-friendly ML models, and runs a deterministic investigation engine that gathers evidence, ranks root-cause hypotheses, and proposes simulated remediations gated by human approval—all backed by FastAPI, SQLite, Streamlit, and 44 automated tests."
+- Engineered **SentinelOps**, a modular Python 3.12 incident investigation platform supporting both single-service (`5,500` rows) and 6-service DAG telemetry simulation with hop-delayed cascading fault propagation.
+- Built a leakage-free chronological ML pipeline (**DummyClassifier**, **Isolation Forest**, **Random Forest**, **XGBoost**) achieving `0.6645` Val / `0.7103` Test Macro F1 (vs. `0.3063` Dummy baseline) and exposing live `POST /api/predict` inference with feature-importance explanations.
+- Developed a dependency-aware **Investigation Engine** (`MultiServiceInvestigator`) that ranks root-cause services using temporal precedence and graph traversal while enforcing human-in-the-loop (HITL) approval for all simulated remediations.
+- Delivered a **FastAPI** + **SQLite** backend (`/api/health/{live,ready}`, `/metrics`, `/api/multi-service/*`, `X-Request-ID` logging) and **Streamlit** dashboard, verified by **68 passing `pytest` tests** and Python 3.12 GitHub Actions CI.
