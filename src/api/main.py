@@ -9,7 +9,18 @@ import uuid
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, PlainTextResponse
 
-from src.api.routes import health, incidents, investigations, multi_service, predict, remediation, telemetry
+from src.api.routes import (
+    detection,
+    docker_remediation,
+    health,
+    incidents,
+    investigations,
+    live_telemetry,
+    multi_service,
+    predict,
+    remediation,
+    telemetry,
+)
 from src.database.connection import init_db
 from src.utils.logger import get_logger, request_id_ctx
 from src.utils.metrics import metrics_registry
@@ -44,6 +55,9 @@ app.include_router(investigations.router)
 app.include_router(remediation.router)
 app.include_router(predict.router)
 app.include_router(multi_service.router)
+app.include_router(live_telemetry.router)
+app.include_router(detection.router)
+app.include_router(docker_remediation.router)
 
 
 @app.middleware("http")
